@@ -1346,7 +1346,7 @@ const INNEBYGDE_QR = {
         ${C.samletAv ? `<p class="omslag__samlet">${esc(C.samletAv)}</p>` : ""}
         ${orn("o-kant")}
         <p class="omslag__aar">${esc(C.aarstall)}</p>
-        <a class="omslag__start" href="#innhold">${esc(C.startknapp)} ${ikon("ned")}</a>
+        <a class="omslag__start" href="${C.forord ? "#forord" : "#innhold"}">${esc(C.startknapp)} ${ikon("ned")}</a>
         <button class="omslag__start omslag__helskjerm helskjerm-knapp" type="button" hidden>${ikon("fullskjerm")} <span class="helskjerm__tekst">Les i fullskjerm</span></button>
       </div>
     </div>
@@ -1447,7 +1447,7 @@ const INNEBYGDE_QR = {
     </div>
   </section>`;
 
-  $("#bok").innerHTML = omslag + innhold(true) + forord + STORIES.map(kapittel).join("");
+  $("#bok").innerHTML = omslag + forord + innhold(true) + STORIES.map(kapittel).join("");
   document.title = C.tittel.join(" ");
 
   /* ── Bilder: stående format får smalere ramme, manglende filer får beskjed ── */
@@ -1507,7 +1507,13 @@ const INNEBYGDE_QR = {
 
   /* ── Juleluken: åpner boken og ber om fullskjerm ── */
   const luke = $(".luke");
-  if (location.hash || C.luke === false) luke.remove();
+  /* Hver gang siden åpnes eller lastes på nytt: start på luken og forsiden, ikke der man var sist */
+  if (C.luke !== false) {
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    scrollTo(0, 0);
+  }
+  if (C.luke === false) luke.remove();
   else {
     const L = C.luke || {};
     const fotos = (L.fotos || []).map(kilde).filter(Boolean);
