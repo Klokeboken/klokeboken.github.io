@@ -423,6 +423,14 @@ html.laast{overflow:hidden}
   .forord__skille{width:24mm;margin:5mm auto}
   .forord__signatur{margin-top:5mm}
 }
+.ut-app{position:fixed;z-index:80;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));
+  margin:0 auto;max-width:440px;padding:14px 44px 14px 16px;background:var(--paper-cream);color:var(--ink-warm);border:1px solid var(--gold-antique);border-radius:6px;
+  box-shadow:0 10px 30px rgba(20,4,4,.45);font:400 15px/1.45 var(--brod)}
+.ut-app b{font-weight:600}
+.ut-app p{margin:0 0 10px}
+.ut-app__knapp{display:inline-block;padding:9px 14px;background:var(--crimson-dark);color:var(--gold-light);border-radius:4px;text-decoration:none;font:500 12px/1 var(--kapiteler);letter-spacing:.14em;text-transform:uppercase}
+.ut-app__lukk{position:absolute;top:6px;right:6px;width:34px;height:34px;border:0;background:none;color:var(--ink-muted);font:400 24px/1 var(--brod);cursor:pointer}
+@media print{.ut-app{display:none}}
 </style>
 </head>
 <body>
@@ -1599,6 +1607,25 @@ const INNEBYGDE_QR = {
     if (o.isIntersecting) { o.target.classList.add("er-synlig"); io.unobserve(o.target); }
   }), { rootMargin: "0px 0px -7% 0px" });
   document.querySelectorAll(".ton").forEach(el => io.observe(el));
+})();
+/* ── Åpnet inne i Snapchat, Instagram, Facebook o.l.: foreslå å åpne i vanlig nettleser ── */
+(() => {
+  const ua = navigator.userAgent || "";
+  const app = (ua.match(/Snapchat|Instagram|FBAN|FBAV|FB_IAB|Messenger|musical_ly|Bytedance|LinkedInApp|Line\//i) || [])[0];
+  if (!app) return;
+  const navn = /snap/i.test(app) ? "Snapchat" : /insta/i.test(app) ? "Instagram" : /musical|byte/i.test(app) ? "TikTok" : /linkedin/i.test(app) ? "LinkedIn" : /line/i.test(app) ? "Line" : "Facebook";
+  const ios = /iPhone|iPad|iPod/i.test(ua), url = location.href.split("#")[0];
+  const lenke = ios ? "x-safari-" + url : "intent://" + url.replace(/^https?:\/\//, "") + "#Intent;scheme=https;end";
+  const nettleser = ios ? "Safari" : "nettleseren";
+  const d = document.createElement("div");
+  d.className = "ut-app"; d.setAttribute("role", "dialog");
+  d.innerHTML = `<button class="ut-app__lukk" aria-label="Lukk">×</button>
+    <p>Boken er åpnet inne i ${navn}. Den fungerer best i <b>${nettleser}</b>.</p>
+    <p><a class="ut-app__knapp" href="${lenke}">Åpne i ${nettleser}</a></p>
+    <p style="margin:0;font-size:13px;color:var(--ink-muted)">Virker ikke knappen? Trykk på <b>•••</b> eller pilen i hjørnet og velg «Åpne i ${ios ? "Safari" : "nettleser"}».</p>`;
+  d.addEventListener("click", e => e.stopPropagation());
+  d.querySelector(".ut-app__lukk").onclick = () => d.remove();
+  document.body.appendChild(d);
 })();
 </script>
 
